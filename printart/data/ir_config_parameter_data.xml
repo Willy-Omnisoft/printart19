@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+            Defaults installed once. noupdate=1 so administrators can change
+            these in Settings → Technical → System Parameters without the
+            next `-u printart` clobbering them.
+
+            printart.jwt_secret is intentionally NOT provided here. It must be
+            configured by an administrator (≥ 32 bytes, RFC 7518 §3.2).
+        -->
+
+        <record id="param_gateway_base_url" model="ir.config_parameter">
+            <field name="key">printart.gateway_base_url</field>
+            <field name="value">http://localhost:8080</field>
+        </record>
+
+        <record id="param_jwt_issuer" model="ir.config_parameter">
+            <field name="key">printart.jwt_issuer</field>
+            <field name="value">odoo</field>
+        </record>
+
+        <record id="param_jwt_audience" model="ir.config_parameter">
+            <field name="key">printart.jwt_audience</field>
+            <field name="value">printart-gateway</field>
+        </record>
+
+        <record id="param_upload_token_ttl" model="ir.config_parameter">
+            <field name="key">printart.upload_token_ttl</field>
+            <field name="value">1800</field>
+        </record>
+
+        <record id="param_download_token_ttl" model="ir.config_parameter">
+            <field name="key">printart.download_token_ttl</field>
+            <field name="value">300</field>
+        </record>
+
+        <record id="param_webhook_max_clock_skew" model="ir.config_parameter">
+            <field name="key">printart.webhook_max_clock_skew</field>
+            <field name="value">60</field>
+        </record>
+
+    </data>
+</odoo>

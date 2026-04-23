@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- ================================================================ -->
+    <!-- Upload button (embedded in sale.order.line form)                  -->
+    <!-- ================================================================ -->
+    <t t-name="printart.UploadButton">
+        <button type="button"
+                class="btn btn-primary"
+                t-att-disabled="disabled"
+                t-att-title="disabled ? 'Save the line first' : ''"
+                t-on-click.stop.prevent="onClick">
+            <i class="fa fa-cloud-upload me-1"/>
+            Upload production file
+        </button>
+    </t>
+
+    <!-- ================================================================ -->
+    <!-- Upload dialog                                                     -->
+    <!-- ================================================================ -->
+    <t t-name="printart.UploadDialog">
+        <Dialog title="title" size="'md'">
+            <div class="o_printart_upload_dialog">
+                <t t-if="state.phase === 'idle'">
+                    <p>Select a production file to upload. Allowed types:</p>
+                    <ul>
+                        <li t-foreach="state.allowedMimes" t-as="m" t-key="m">
+                            <t t-esc="m"/>
+                        </li>
+                    </ul>
+                    <button class="btn btn-primary" t-on-click="openFilePicker">
+                        Choose file…
+                    </button>
+                    <input type="file" t-ref="fileInput" class="d-none"
+                           t-att-accept="acceptAttr"
+                           t-on-change="onFileSelected"/>
+                </t>
+
+                <t t-elif="state.phase === 'uploading'">
+                    <p><t t-esc="phaseLabel"/></p>
+                    <div class="progress" style="height: 1.25rem;">
+                        <div class="progress-bar" role="progressbar"
+                             t-att-style="'width: ' + percent + '%'"
+                             t-att-aria-valuenow="percent"
+                             aria-valuemin="0" aria-valuemax="100">
+                            <t t-esc="percent"/>%
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2">
+                        <t t-esc="state.bytesSent"/> / <t t-esc="state.bytesTotal"/> bytes
+                    </p>
+                </t>
+
+                <t t-elif="state.phase === 'finalizing' or state.phase === 'linking'">
+                    <p><t t-esc="phaseLabel"/></p>
+                    <div class="progress" style="height: 1.25rem;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar" style="width: 100%"/>
+                    </div>
+                </t>
+
+                <t t-elif="state.phase === 'done'">
+                    <div class="alert alert-success" role="alert">
+                        File uploaded successfully. The preview will appear once the gateway finishes rendering.
+                    </div>
+                </t>
+
+                <t t-elif="state.phase === 'error'">
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Upload failed.</strong>
+                        <div><t t-esc="state.error"/></div>
+                    </div>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="onClose">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <!-- ================================================================ -->
+    <!-- Download button (on printart.file form)                           -->
+    <!-- ================================================================ -->
+    <t t-name="printart.DownloadButton">
+        <button t-if="canShow"
+                type="button"
+                class="oe_stat_button btn"
+                t-on-click.stop.prevent="onClick">
+            <i class="fa fa-download"/>
+            <span class="ms-1">Download original</span>
+        </button>
+    </t>
+
+</templates>

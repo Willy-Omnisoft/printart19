@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_printart_file_upload,printart.file upload,model_printart_file,group_upload,1,0,1,0
+access_printart_file_production,printart.file production,model_printart_file,group_production,1,0,1,0
+access_printart_file_admin,printart.file admin,model_printart_file,group_admin,1,1,1,1
+access_printart_webhook_pending_admin,printart.webhook_pending admin,model_printart_webhook_pending,group_admin,1,1,1,1
+access_printart_webhook_pending_system,printart.webhook_pending system,model_printart_webhook_pending,base.group_system,1,1,1,1

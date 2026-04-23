@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================== -->
+    <!-- Tree view                                                    -->
+    <!-- =========================================================== -->
+    <record id="view_printart_file_tree" model="ir.ui.view">
+        <field name="name">printart.file.tree</field>
+        <field name="model">printart.file</field>
+        <field name="arch" type="xml">
+            <list string="Printart Files" default_order="uploaded_at desc">
+                <field name="thumb_image" widget="image" options="{'size': [64, 64]}" string=""/>
+                <field name="original_filename"/>
+                <field name="size_bytes"/>
+                <field name="preview_status" widget="badge"
+                       decoration-success="preview_status == 'ready'"
+                       decoration-warning="preview_status in ('pending','processing')"
+                       decoration-danger="preview_status in ('failed','unsupported')"/>
+                <field name="preview_available_in_odoo" widget="boolean_toggle" readonly="1"/>
+                <field name="nas_available" widget="boolean_toggle" readonly="1"/>
+                <field name="sale_order_id"/>
+                <field name="sale_order_line_id" optional="hide"/>
+                <field name="uploaded_by_id"/>
+                <field name="uploaded_at"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state != 'linked'"
+                       decoration-success="state == 'linked'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- =========================================================== -->
+    <!-- Form view                                                    -->
+    <!-- =========================================================== -->
+    <record id="view_printart_file_form" model="ir.ui.view">
+        <field name="name">printart.file.form</field>
+        <field name="model">printart.file</field>
+        <field name="arch" type="xml">
+            <form string="Printart File">
+                <header>
+                    <field name="preview_status" widget="statusbar"
+                           statusbar_visible="pending,processing,ready"/>
+                </header>
+                <sheet>
+                    <!-- Top-right: download button visible only to production+.
+                         The widget itself re-checks group server-side. -->
+                    <div class="oe_button_box" name="button_box">
+                        <widget name="printart_download_button"/>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="original_filename" readonly="1"/></h1>
+                        <h3><field name="file_id" readonly="1"/></h3>
+                    </div>
+
+                    <group>
+                        <group string="Preview">
+                            <!-- UI rule: gate on preview_available_in_odoo,
+                                 NEVER on preview_status alone. -->
+                            <field name="preview_available_in_odoo" invisible="1"/>
+                            <field name="preview_image"
+                                   widget="image"
+                                   options="{'size': [400, 400]}"
+                                   invisible="not preview_available_in_odoo"/>
+                            <div class="alert alert-info" role="alert"
+                                 invisible="preview_available_in_odoo or preview_status in ('failed','unsupported')">
+                                <i class="fa fa-clock-o"/>&#160;
+                                Preview is being prepared…
+                                <span invisible="not preview_fetch_last_error">
+                                    (last fetch error: <field name="preview_fetch_last_error" readonly="1" nolabel="1"/>)
+                                </span>
+                            </div>
+                            <div class="alert alert-warning" role="alert"
+                                 invisible="preview_status != 'failed'">
+                                <i class="fa fa-exclamation-triangle"/>&#160;
+                                Preview generation failed.
+                                <field name="preview_error_message" readonly="1" nolabel="1"/>
+                            </div>
+                            <div class="alert alert-warning" role="alert"
+                                 invisible="preview_status != 'unsupported'">
+                                <i class="fa fa-exclamation-triangle"/>&#160;
+                                File format not supported for preview.
+                            </div>
+                            <field name="preview_status" readonly="1"/>
+                            <field name="preview_width" readonly="1"/>
+                            <field name="preview_height" readonly="1"/>
+                        </group>
+                        <group string="File metadata">
+                            <field name="checksum_sha256" readonly="1"/>
+                            <field name="mime_type" readonly="1"/>
+                            <field name="size_bytes" readonly="1"/>
+                            <field name="gateway_version" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="nas_available" readonly="1"/>
+                            <div class="alert alert-danger" role="alert"
+                                 invisible="nas_available" colspan="2">
+                                <i class="fa fa-times-circle"/>&#160;
+                                This file is no longer available on the NAS.
+                                Download is disabled.
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Linkage">
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="sale_order_line_id" readonly="1"/>
+                            <field name="duplicate_of_id" readonly="1"
+                                   invisible="not duplicate_of_id"/>
+                        </group>
+                        <group string="Provenance">
+                            <field name="uploaded_by_id" readonly="1"/>
+                            <field name="uploaded_at" readonly="1"/>
+                            <field name="request_id_upload" readonly="1"
+                                   invisible="not request_id_upload"/>
+                            <field name="last_webhook_at" readonly="1"
+                                   invisible="not last_webhook_at"/>
+                            <field name="last_reconcile_at" readonly="1"
+                                   invisible="not last_reconcile_at"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- =========================================================== -->
+    <!-- Search view                                                  -->
+    <!-- =========================================================== -->
+    <record id="view_printart_file_search" model="ir.ui.view">
+        <field name="name">printart.file.search</field>
+        <field name="model">printart.file</field>
+        <field name="arch" type="xml">
+            <search string="Printart Files">
+                <field name="original_filename"/>
+                <field name="file_id"/>
+                <field name="checksum_sha256"/>
+                <field name="sale_order_id"/>
+                <field name="sale_order_line_id"/>
+                <field name="uploaded_by_id"/>
+                <separator/>
+                <filter name="linked" string="Linked"
+                        domain="[('state','=','linked')]"/>
+                <filter name="orphaned" string="Orphaned"
+                        domain="[('state','=','orphaned')]"/>
+                <filter name="deleted" string="Deleted"
+                        domain="[('state','=','deleted')]"/>
+                <separator/>
+                <filter name="preview_ready" string="Preview visible in Odoo"
+                        domain="[('preview_available_in_odoo','=',True)]"/>
+                <filter name="preview_ready_not_fetched"
+                        string="Preview ready on gateway, not yet in Odoo"
+                        domain="[('preview_status','=','ready'),
+                                 ('preview_available_in_odoo','=',False)]"/>
+                <filter name="preview_failed" string="Preview failed/unsupported"
+                        domain="[('preview_status','in',('failed','unsupported'))]"/>
+                <filter name="nas_missing" string="Missing on NAS"
+                        domain="[('nas_available','=',False)]"/>
+                <!-- Odoo 19 search-view RNG (base/rng/common.rng) forbids
+                     `expand` and `string` on <group> inside <search>. Drop them;
+                     `name=` is still allowed. -->
+                <group name="group_by">
+                    <filter name="gb_status" string="Preview status"
+                            context="{'group_by': 'preview_status'}"/>
+                    <filter name="gb_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="gb_uploader" string="Uploaded by"
+                            context="{'group_by': 'uploaded_by_id'}"/>
+                    <filter name="gb_order" string="Sales order"
+                            context="{'group_by': 'sale_order_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- =========================================================== -->
+    <!-- Action                                                       -->
+    <!-- =========================================================== -->
+    <record id="action_printart_files" model="ir.actions.act_window">
+        <field name="name">Printart Files</field>
+        <field name="res_model">printart.file</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_printart_file_search"/>
+        <field name="context">{'search_default_linked': 1}</field>
+    </record>
+
+</odoo>

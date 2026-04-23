@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================== -->
+    <!-- sale.order: smart button                                     -->
+    <!-- =========================================================== -->
+    <record id="view_order_form_inherit_printart" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.printart</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button type="object" name="action_view_printart_files"
+                        class="oe_stat_button" icon="fa-file-image-o"
+                        groups="printart.group_upload">
+                    <field name="printart_file_count" widget="statinfo"
+                           string="Prod. files"/>
+                </button>
+            </xpath>
+
+            <!-- =========================================================== -->
+            <!-- Per-row icon buttons on the order_line list                  -->
+            <!-- =========================================================== -->
+            <!-- Upload / Download / View icons rendered inline on each line.
+                 printart_file_count is included (hidden by default) so the
+                 button invisible="..." expressions can evaluate. -->
+            <xpath expr="//field[@name='order_line']/list" position="inside">
+                <field name="printart_file_count" optional="hide" string="# files"/>
+                <button name="action_printart_upload" type="object"
+                        icon="fa-cloud-upload" title="Upload production file"
+                        groups="printart.group_upload"
+                        invisible="parent.state == 'cancel'"/>
+                <button name="action_printart_download" type="object"
+                        icon="fa-download" title="Download original"
+                        groups="printart.group_production"
+                        invisible="printart_file_count == 0"/>
+                <button name="action_printart_view" type="object"
+                        icon="fa-eye" title="View files"
+                        groups="printart.group_upload"
+                        invisible="printart_file_count == 0"/>
+            </xpath>
+
+            <!-- =========================================================== -->
+            <!-- sale.order.line nested-form: Production files page          -->
+            <!-- =========================================================== -->
+            <xpath expr="//field[@name='order_line']/form" position="inside">
+                <notebook>
+                    <page string="Production files" name="printart_files"
+                          groups="printart.group_upload">
+                        <div class="o_row mb-2">
+                            <widget name="printart_upload_button"/>
+                        </div>
+                        <field name="printart_file_count" invisible="1"/>
+                        <field name="printart_file_ids" nolabel="1"
+                               readonly="1" mode="list">
+                            <list create="false" edit="false" delete="false"
+                                  default_order="uploaded_at desc">
+                                <field name="thumb_image" widget="image"
+                                       options="{'size': [48, 48]}" string=""/>
+                                <field name="original_filename"/>
+                                <field name="size_bytes"/>
+                                <field name="preview_status" widget="badge"
+                                       decoration-success="preview_status == 'ready'"
+                                       decoration-warning="preview_status in ('pending','processing')"
+                                       decoration-danger="preview_status in ('failed','unsupported')"/>
+                                <field name="preview_available_in_odoo"
+                                       widget="boolean_toggle" readonly="1"
+                                       string="In Odoo"/>
+                                <field name="nas_available" widget="boolean_toggle"
+                                       readonly="1"/>
+                                <field name="uploaded_at"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

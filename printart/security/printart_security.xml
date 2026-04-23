@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+            Odoo 19 split: res.groups no longer has `category_id`. The link to
+            ir.module.category now flows through the new intermediate model
+            `res.groups.privilege`, and each group references the privilege via
+            `privilege_id`. See odoo/addons/base/models/res_groups_privilege.py.
+
+            The ir.module.category record is still the right place to declare
+            the Settings-page grouping.
+        -->
+
+        <record id="module_category_printart" model="ir.module.category">
+            <field name="name">Printart</field>
+            <field name="description">Permissions for the Printart gateway integration (upload, download originals, admin).</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="res_groups_privilege_printart" model="res.groups.privilege">
+            <field name="name">Printart</field>
+            <field name="category_id" ref="module_category_printart"/>
+        </record>
+
+        <!-- Upload: can create printart.file records (via link-file) and request upload tokens. -->
+        <record id="group_upload" model="res.groups">
+            <field name="name">Upload</field>
+            <field name="privilege_id" ref="res_groups_privilege_printart"/>
+            <field name="comment">Allowed to upload production files via the Printart gateway.</field>
+        </record>
+
+        <!-- Production: in addition to upload, can request download tokens for originals.
+             The gateway independently enforces LAN/VPN scope; this group is the Odoo-side policy. -->
+        <record id="group_production" model="res.groups">
+            <field name="name">Production (download originals)</field>
+            <field name="privilege_id" ref="res_groups_privilege_printart"/>
+            <field name="implied_ids" eval="[(4, ref('group_upload'))]"/>
+            <field name="comment">Allowed to download original production files.</field>
+        </record>
+
+        <!-- Admin: regenerate previews, reassign files to other SOs, soft-delete. Implies production. -->
+        <record id="group_admin" model="res.groups">
+            <field name="name">Admin</field>
+            <field name="privilege_id" ref="res_groups_privilege_printart"/>
+            <field name="implied_ids" eval="[(4, ref('group_production'))]"/>
+            <field name="comment">Printart admin — regenerate/reassign/delete files via the gateway.</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,3 @@
+# Python dependencies needed by custom modules in this repo.
+# Odoo.sh installs from this file automatically during build.
+PyJWT>=2.9

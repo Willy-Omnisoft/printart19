@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Admin-only menu. Regular users reach printart.file records via the
+         SO smart button. -->
+    <menuitem id="menu_printart_root"
+              name="Printart"
+              groups="printart.group_admin"
+              sequence="90"/>
+
+    <menuitem id="menu_printart_files"
+              name="Files"
+              parent="menu_printart_root"
+              action="action_printart_files"
+              sequence="10"/>
+</odoo>
