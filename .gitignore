@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+
+# Local dev envs / Odoo artefacts
+.venv/
+venv/
+.odoo/
+*.swp
+*.log
+*.orig
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db
+
+# Never commit real secrets or local overrides
+.env
+.env.local
+printart/data/secrets.*
